@@ -201,6 +201,6 @@ Als räumliche Vorbilder dienten unter anderem die Beschreibungen zu [Ehrenfeld]
 
 ## Lizenz / License
 
-Der eigene Softwarecode steht, soweit Manuel die entsprechenden Rechte besitzt, unter der [PolyForm Noncommercial License 1.0.0](LICENSE). Kreative Inhalte und Drittanbietermaterial sind davon ausgenommen; Einzelheiten: [LICENSE-SCOPE.md](LICENSE-SCOPE.md) und [Drittanbieterhinweise](public/credits.txt).
+Der für dieses Spiel entwickelte Softwarecode steht unter der [PolyForm Noncommercial License 1.0.0](LICENSE). Die kreativen Inhalte des Spiels, etwa Figuren, Modelle, Musik und Stimmen, werden nicht mitlizenziert. Drittanbieterkomponenten behalten ihre eigenen Lizenzen. Details: [LICENSE-SCOPE.md](LICENSE-SCOPE.md) und [Drittanbieterhinweise](public/credits.txt).
 
-The original software is source-available under the [PolyForm Noncommercial License 1.0.0](LICENSE). Creative assets and third-party materials are excluded as detailed in [LICENSE-SCOPE.md](LICENSE-SCOPE.md) and the [third-party notices](public/credits.txt).
+The software developed for this game is source-available under the [PolyForm Noncommercial License 1.0.0](LICENSE). The game's creative content, including characters, models, music and voices, is not included in that license. Third-party components retain their own licenses. See [LICENSE-SCOPE.md](LICENSE-SCOPE.md) and the [third-party notices](public/credits.txt) for details.
