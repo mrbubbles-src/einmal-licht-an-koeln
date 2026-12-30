@@ -201,6 +201,14 @@ Als räumliche Vorbilder dienten unter anderem die Beschreibungen zu [Ehrenfeld]
 
 ## Lizenz / License
 
-Der für dieses Spiel entwickelte Softwarecode steht unter der [PolyForm Noncommercial License 1.0.0](LICENSE). Die kreativen Inhalte des Spiels (insbesondere Figuren, Modelle, Artwork, Musik und Stimmen) sind von dieser Lizenz ausgenommen. Alle daran bestehenden Rechte bleiben vorbehalten. Für eine eigenständige Nutzung, Bearbeitung oder Weitergabe, insbesondere in anderen Projekten, ist meine ausdrückliche Erlaubnis erforderlich, soweit die Inhalte rechtlich geschützt sind. Gesetzliche Nutzungsrechte bleiben unberührt. Drittanbieterkomponenten behalten ihre eigenen Lizenzen. Details: [LICENSE-SCOPE.md](LICENSE-SCOPE.md) und [Drittanbieterhinweise](public/credits.txt).
+Den Spielcode stelle ich unter der [PolyForm Noncommercial License 1.0.0](LICENSE) zur Verfügung, damit du daraus lernen und eigene nichtkommerzielle Projekte entwickeln kannst.
 
-The software developed for this game is source-available under the [PolyForm Noncommercial License 1.0.0](LICENSE). The game's creative content (including characters, models, artwork, music and voices) is excluded from that license. All existing rights in that content are reserved. Where the content is legally protected, separate use, modification or redistribution, particularly in other projects, requires my express permission. Statutory usage rights remain unaffected. Third-party components retain their own licenses. See [LICENSE-SCOPE.md](LICENSE-SCOPE.md) and the [third-party notices](public/credits.txt) for details.
+Die Figuren, 3D-Modelle, Illustrationen, Musik und Stimmen habe ich gemeinsam mit Lio eigens für Einmal Licht an, Köln entwickelt. Sie gehören zu dieser Spielwelt und sind nicht zur Übernahme in andere Projekte freigegeben. Wenn du sie außerhalb des Spiels verwenden, bearbeiten oder weitergeben möchtest, frag mich bitte vorher.
+
+Drittanbieterkomponenten behalten ihre eigenen Lizenzen. Details: [LICENSE-SCOPE.md](LICENSE-SCOPE.md) und [Drittanbieterhinweise](public/credits.txt).
+
+I make the game's source code available under the [PolyForm Noncommercial License 1.0.0](LICENSE) so you can learn from it and develop your own noncommercial projects.
+
+Together with Lio, I created the characters, 3D models, illustrations, music and voices specifically for Einmal Licht an, Köln. They belong to this game's world and are not licensed for reuse in other projects. If you'd like to use, modify or share them outside the game, please ask me first.
+
+Third-party components retain their own licenses. See [LICENSE-SCOPE.md](LICENSE-SCOPE.md) and the [third-party notices](public/credits.txt) for details.
