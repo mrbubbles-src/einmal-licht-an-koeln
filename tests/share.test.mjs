@@ -29,7 +29,7 @@ test('shared links use still images and the trailer stays separately streamable'
   assert.ok(bytes.indexOf('moov') > 0 && bytes.indexOf('moov') < bytes.indexOf('mdat'))
 })
 
-test('the first social image is the wide card and all cards belong to the game', () => {
+test('shared links advertise exactly one wide image', () => {
   const title = head.match(/<title>(.+)<\/title>/)[1]
   const canonical = new URL(head.match(/rel="canonical" href="([^"]+)"/)[1])
   assert.equal(canonical.protocol, 'https:')
@@ -39,21 +39,17 @@ test('the first social image is the wide card and all cards belong to the game',
     assert.deepEqual(values(prefix + ':description'), values('description'))
   }
   assert.deepEqual(values('twitter:card'), ['summary_large_image'])
-  const cards = values('og:image')
-  assert.deepEqual(values('twitter:image'), [cards[0]])
-  assert.deepEqual(values('twitter:image:alt'), [values('og:image:alt')[0]])
-  assert.deepEqual(values('og:image:width'), ['1200', '960'])
-  assert.deepEqual(values('og:image:height'), ['630', '960'])
-  assert.equal(new Set(cards).size, 2)
-  for (const [i, url] of cards.entries()) {
-    const image = new URL(url)
-    assert.equal(image.origin, canonical.origin)
-    assert.equal(values('og:image:type')[i], 'image/jpeg')
-    assert.ok(values('og:image:alt')[i].includes('Papierflieger'))
-    const bytes = asset(image.pathname.slice(1))
-    assert.equal(bytes.readUInt16BE(0), 0xffd8)
-    assert.ok(bytes.length < 1_000_000)
-  }
+  const image = new URL('koeln-am-abend.jpg', canonical)
+  assert.deepEqual(values('og:image'), [image.href])
+  assert.deepEqual(values('og:image:width'), ['1200'])
+  assert.deepEqual(values('og:image:height'), ['630'])
+  assert.deepEqual(values('og:image:type'), ['image/jpeg'])
+  assert.equal(values('og:image:alt').length, 1)
+  assert.match(values('og:image:alt')[0], /Papierflieger/)
+  assert.doesNotMatch(head, /twitter:image|og:image:(?:url|secure_url)|koeln-quadrat/i)
+  const bytes = asset(image.pathname.slice(1))
+  assert.equal(bytes.readUInt16BE(0), 0xffd8)
+  assert.ok(bytes.length < 1_000_000)
 })
 
 test('icon links include a vector, three native tab sizes and two touch icons', () => {

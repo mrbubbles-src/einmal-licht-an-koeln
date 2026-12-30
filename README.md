@@ -149,9 +149,9 @@ Andere Adressen, Browserprofile und direkt geöffnete HTML-Dateien haben eigene 
 
 ## Linkvorschau und Symbol
 
-Das Spiel liefert die Angaben für [Open Graph](https://ogp.me/) und die große Karte für X direkt im HTML aus. Die [breite Aufnahme](public/koeln-am-abend.jpg) misst 1200 × 630 Pixel, die [quadratische](public/koeln-quadrat.jpg) 960 × 960 Pixel. Beide zeigen die 3D-Stadt ohne Menü. Das [Fliegersymbol](public/favicon.svg) liegt auch als ICO mit 16, 32 und 48 Pixeln und als PNG mit 180 und 192 Pixeln vor. Zum Neuzeichnen mit dem installierten Chromium genügt `npm run share`. Für einen Test in einem eigenen Ordner verwende `npm run share -- ./neue-vorschau`.
+Die Linkvorschau nutzt ein einziges [Bild der Kölner Filzstadt](public/koeln-am-abend.jpg) mit 1200 × 630 Pixeln. Es ist über [Open Graph](https://ogp.me/) direkt im HTML hinterlegt. Die quadratische Aufnahme und der Trailer bleiben separat abrufbar. Das [Fliegersymbol](public/favicon.svg) liegt auch als ICO mit 16, 32 und 48 Pixeln und als PNG mit 180 und 192 Pixeln vor. Zum Neuzeichnen mit dem installierten Chromium genügt `npm run share`. Für einen Test in einem eigenen Ordner verwende `npm run share -- ./neue-vorschau`.
 
-Die Webadresse in [index.html](index.html) verweist auf die verbundene Domain `licht-an.mrbubbles-src.dev`. Bei einem erneuten Domainwechsel passe dort `canonical`, `og:url` und alle Bildadressen an. Die Offline-Datei enthält die Symbole und lässt die Angaben zum Teilen der Website weg. Die Vorschau beim Teilen hängt davon ab, wann der jeweilige Dienst die Bilder neu abruft.
+Die Webadresse in [index.html](index.html) verweist auf die verbundene Domain `licht-an.mrbubbles-src.dev`. Bei einem erneuten Domainwechsel passe dort `canonical`, `og:url` und `og:image` an. Die Offline-Datei enthält die Symbole und lässt die Angaben zum Teilen der Website weg. Die Vorschau beim Teilen hängt davon ab, wann der jeweilige Dienst die Bilder neu abruft.
 
 ## Prüfen und bauen
 
