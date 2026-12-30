@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#181732" />
+    <title>Einmal Licht an, Köln</title>
+    <meta name="description" content="Der Wind hat Köln aufgeribbelt. Flieg mit Mia über den Rhein und näh die Stadt aus Filz wieder zusammen. 60 kleine 3D-Rätsel für Handy und Computer." />
+    <link rel="canonical" href="https://licht-an.mrbubbles-src.dev/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="de_DE" />
+    <meta property="og:url" content="https://licht-an.mrbubbles-src.dev/" />
+    <meta property="og:title" content="Einmal Licht an, Köln" />
+    <meta property="og:description" content="Der Wind hat Köln aufgeribbelt. Flieg mit Mia über den Rhein und näh die Stadt aus Filz wieder zusammen. 60 kleine 3D-Rätsel für Handy und Computer." />
+    <meta property="og:image" content="https://licht-an.mrbubbles-src.dev/koeln-am-abend.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Ein Papierflieger zieht einen roten Wollfaden über den leuchtenden Kölner Dom, die Rheinbrücke und die bunten Häuser der kleinen Filzstadt." />
+    <meta property="og:image" content="https://licht-an.mrbubbles-src.dev/koeln-quadrat.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="960" />
+    <meta property="og:image:height" content="960" />
+    <meta property="og:image:alt" content="Ein Papierflieger zieht einen roten Wollfaden über den leuchtenden Kölner Dom, die Rheinbrücke und die bunten Häuser der kleinen Filzstadt." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Einmal Licht an, Köln" />
+    <meta name="twitter:description" content="Der Wind hat Köln aufgeribbelt. Flieg mit Mia über den Rhein und näh die Stadt aus Filz wieder zusammen. 60 kleine 3D-Rätsel für Handy und Computer." />
+    <meta name="twitter:image" content="https://licht-an.mrbubbles-src.dev/koeln-am-abend.jpg" />
+    <meta name="twitter:image:alt" content="Ein Papierflieger zieht einen roten Wollfaden über den leuchtenden Kölner Dom, die Rheinbrücke und die bunten Häuser der kleinen Filzstadt." />
+    <link rel="manifest" href="./game.webmanifest" />
+    <link rel="license" href="./credits.txt" />
+    <link rel="icon" href="./favicon.ico" sizes="16x16 32x32 48x48" />
+    <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+    <link rel="icon" type="image/svg+xml" sizes="any" href="./favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  </head>
+  <body>
+    <main id="stage">
+      <canvas id="world" aria-hidden="true"></canvas>
+      <div id="game"></div>
+      <div id="loading" role="status">
+        <svg id="sound-art" viewBox="0 0 270 120" aria-hidden="true">
+          <g fill="#ffc263">
+            <path d="M37 46q1 7 7 8-6 1-7 8-1-7-7-8 6-1 7-8m80-34q1 9 9 10-8 1-9 10-1-9-9-10 8-1 9-10m99 62q1 7 7 8-6 1-7 8-1-7-7-8 6-1 7-8"/>
+            <circle cx="238" cy="51" r="2"/><circle cx="59" cy="99" r="2"/>
+          </g>
+          <g fill="none" stroke-linecap="round">
+            <path id="yarn-note" d="M16 88C44 62 81 110 107 83S88 56 96 81 135 99 170 58" stroke="#ff6154" stroke-width="5"/>
+            <use href="#yarn-note" transform="translate(0 -1)" stroke="#ffb16e" stroke-width="1.3" stroke-dasharray="3 4"/>
+          </g>
+          <g transform="translate(122 -5) scale(1.87)">
+            <path d="M7 22L57 11 33 53 24 39 18 42 21 32Z" fill="#260d31" opacity=".65" transform="translate(0 2)"/>
+            <path d="M7 22L57 11 33 53 23 37Z" fill="#fff5ce"/>
+            <path d="M21 32L57 11 18 42Z" fill="#df7554"/>
+            <path d="M18 42L57 11 25 38Z" fill="#84334b"/>
+            <path d="M24 35L57 11 33 53Z" fill="#ffd489"/>
+            <path d="M32.3 49L24 35 57 11" fill="none" stroke="#fff9df" stroke-width="1.6"/>
+            <path d="M14 20.5L26.5 29M29.5 31.7L37.8 44.5" fill="none" stroke="#df6956" stroke-width="2.4"/>
+          </g>
+          <g class="sound-note" fill="#ffda8b" transform="rotate(-9 71 42)">
+            <path d="M65 32l26-4v24h-4V36l-18 3v18h-4Z"/>
+            <ellipse cx="62" cy="57" rx="7" ry="5"/><ellipse cx="84" cy="52" rx="7" ry="5"/>
+          </g>
+        </svg>
+        <span class="sr-only">Einmal Licht an, Köln</span>
+      </div>
+      <noscript>
+        <style>#loading {display: none}</style>
+        Bitte aktiviere JavaScript, um zu spielen. Please enable JavaScript to play.
+      </noscript>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

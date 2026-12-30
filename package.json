@@ -1,0 +1,38 @@
+{
+  "name": "einmal-licht-an-koeln",
+  "version": "14.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/*.test.mjs",
+    "build": "npm run typecheck && vite build --base=./",
+    "preview": "vite preview --host 127.0.0.1",
+    "test:browser": "node tests/browser.mjs",
+    "test:keyboard": "node tests/keyboard.mjs",
+    "test:story": "node tests/story.mjs",
+    "test:audio": "node tests/autoplay.mjs",
+    "test:return": "node tests/return.mjs",
+    "test:dialogue": "node tests/dialogue.mjs",
+    "test:guide": "node tests/guide.mjs",
+    "share": "node scripts/share.mjs",
+    "album": "node scripts/album.mjs",
+    "portable": "node scripts/portable.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/nunito": "^5.2.0",
+    "@fontsource/caprasimo": "^5.2.0",
+    "@fontsource/pacifico": "^5.2.0",
+    "three": "0.186.1"
+  },
+  "devDependencies": {
+    "@types/three": "^0.186.0",
+    "playwright": "1.65.2",
+    "typescript": "~5.9.3",
+    "vite": "~8.1.6"
+  }
+}

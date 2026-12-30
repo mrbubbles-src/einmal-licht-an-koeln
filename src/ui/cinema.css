@@ -1,0 +1,363 @@
+/* The story shares the canvas and its sky with the game. A native dialog
+   keeps focus on its controls and suspends the board underneath it. */
+#game:has(dialog[data-panel='intro'][open]) > div {
+  visibility: hidden;
+}
+dialog[data-panel='intro'] {
+  inset: 0;
+  margin: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  border-radius: 0;
+  border: none;
+  box-shadow: none;
+  background: transparent;
+}
+dialog[data-panel='intro']::backdrop {
+  background: none;
+  backdrop-filter: none;
+}
+.cinema {
+  --edge: max(var(--side), env(safe-area-inset-left), env(safe-area-inset-right));
+  --paper: #ffedc8;
+  --seam: #c5614e;
+  --label: #207171;
+  --caption: clamp(9.5rem, 21.5dvh, 15.5rem);
+  --center: 42%;
+  position: relative;
+  display: grid;
+  grid-template-rows: var(--caption) 1fr;
+  height: 100%;
+  overflow: hidden;
+}
+.cinema[data-speaker='oma'] {
+  --seam: #b95c69;
+  --label: #9a3356;
+  --center: 58%;
+}
+.story-view {
+  min-height: 0;
+  pointer-events: none;
+}
+.system .open-intro,
+.cinema-top .skip,
+.replay {
+  gap: 0.55em;
+  padding-inline: 1.24em;
+}
+.system .open-intro svg,
+.replay svg {
+  color: #ffce81;
+}
+.book .replay {
+  justify-self: center;
+  background-color: #543451;
+}
+.cinema-top {
+  position: absolute;
+  inset: var(--top) var(--edge) auto;
+  display: flex;
+  align-items: center;
+  gap: 0.52rem;
+  z-index: 2;
+}
+.cinema-top .skip {
+  margin-left: auto;
+}
+.story-languages {
+  display: flex;
+  padding: 0;
+  flex: none;
+}
+.story-languages button {
+  width: var(--button);
+  border-radius: inherit;
+  font-size: 0.87rem;
+  font-weight: 900;
+}
+.story-languages button[aria-pressed='true'] {
+  color: #382040;
+  background: #ffce81;
+  box-shadow: inset 0 0 0 3px #2b2044;
+}
+.system .open-intro {
+  padding-inline: 1em;
+  font-size: clamp(0.89rem, 1.82vmin, 1.08rem);
+}
+@media (max-width: 380px) {
+  .system .open-intro {
+    padding-inline: 0.74em;
+    gap: 0.35em;
+    font-size: 0.84rem;
+  }
+}
+@media (max-width: 354px) {
+  .system .open-intro svg {
+    display: none;
+  }
+}
+/* A passive sound indicator leaves the opening and all controls running. */
+.audio-cue {
+  color: #ffe3ae;
+  font-size: clamp(0.82rem, 1.65vmin, 1rem);
+  font-weight: 850;
+  line-height: 1.22;
+  text-shadow:
+    0 1px 5px #1a0e2d,
+    0 1px 2px #1a0e2d;
+  pointer-events: none;
+  text-wrap: balance;
+}
+.cinema-top .audio-cue {
+  position: absolute;
+  /* Leave the widest left-hand speech bubble clear, even with a long hint. */
+  max-width: min(11.25rem, 16vw - var(--edge));
+  top: calc(100% + 0.81rem);
+  left: 0;
+  padding: 0.42em 0.74em;
+  border-radius: 1em;
+  background: #2b2044e8;
+}
+.cinema-top .round,
+.cinema-top .skip {
+  flex: none;
+}
+.cinema-top .skip {
+  order: 2;
+}
+.system .audio-cue,
+.launch .audio-cue {
+  position: absolute;
+  padding: 0.37em 0.82em;
+  background: #2b2044f5;
+  border-radius: 0.75em;
+  white-space: nowrap;
+}
+.system .audio-cue {
+  right: 0;
+  top: calc(100% + 0.52rem);
+}
+.launch .audio-cue {
+  bottom: calc(100% + 0.65rem);
+  justify-self: center;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.speech {
+  display: flex;
+  position: relative;
+  align-items: end;
+  justify-content: center;
+  pointer-events: none;
+  padding-bottom: clamp(0.65rem, 1.35vh, 1.65rem);
+}
+.subtitles {
+  position: relative;
+  left: calc(var(--center) - 50%);
+  max-width: min(51vw, 22em);
+  width: fit-content;
+  line-height: 1.26;
+  padding: 0.75em 1.35em 0.77em;
+  font-size: clamp(1.13rem, 2.93vmin, 2.08rem);
+  font-weight: 835;
+  color: #482943;
+  text-align: center;
+  text-wrap: balance;
+  background: var(--paper);
+  border-radius: 1.63em 1.19em 1.68em 1.14em / 1.31em 1.65em 1.28em 1.66em;
+  box-shadow:
+    0 0.14em #c68964,
+    0 0.4em 1.1em #160f2e54;
+  opacity: 0;
+  transition: opacity 0.28s ease;
+}
+.subtitles p {
+  margin: 0;
+}
+.subtitles span {
+  position: absolute;
+  inset: -0.94em auto auto 1.31em;
+  transform: rotate(-4deg);
+  padding: 0.18em 1.03em 0.21em;
+  border-radius: 0.59em;
+  background: var(--label);
+  color: #fff6d8;
+  font-size: 0.794em;
+  font-family: Caprasimo, serif;
+  font-weight: 400;
+  box-shadow: 0 0.12em #633947;
+  z-index: 1;
+}
+.cinema[data-speaker='oma'] .subtitles span {
+  inset-inline: auto 1.31em;
+  transform: rotate(4deg);
+}
+.subtitles::before {
+  content: '';
+  position: absolute;
+  inset: 0.226em;
+  border-radius: inherit;
+  border: 0.072em dashed color-mix(in srgb, var(--seam) 77%, transparent);
+}
+.subtitles::after {
+  content: '';
+  position: absolute;
+  left: 18%;
+  bottom: -0.837em;
+  width: 1.511em;
+  height: 1.091em;
+  background: linear-gradient(to bottom, var(--paper) 64%, #d89c75);
+  clip-path: polygon(25% 0, 100% 0, 0 100%);
+}
+.cinema[data-speaker='oma'] .subtitles::after {
+  left: auto;
+  right: 18%;
+  transform: scaleX(-1);
+}
+.cinema[data-reading='true'][data-fading='false'] .subtitles {
+  opacity: 1;
+}
+@media (max-aspect-ratio: 7/5), (max-width: 1080px) {
+  .cinema {
+    --caption: max(calc(var(--top) + var(--button) + 9.5rem), 25dvh);
+  }
+  .subtitles {
+    max-width: min(80vw, 22em);
+    left: calc((var(--center) - 50%) * 0.56);
+    font-size: clamp(1.06rem, 3.8vw, 1.58rem);
+  }
+  .cinema-top .audio-cue {
+    max-width: min(41vw, 12rem);
+    left: calc(var(--button) * 4 + 1.65rem);
+    top: auto;
+    line-height: 1.12;
+  }
+}
+@media (max-width: 620px) {
+  .cinema-top {
+    gap: 0.32rem;
+  }
+  .cinema-top .skip {
+    gap: 0.31em;
+    padding-inline: 0.79em;
+    font-size: 0.861rem;
+  }
+  .cinema-top .audio-cue {
+    position: static;
+    order: 1;
+    font-size: 0.763rem;
+    padding: 0.236em 0.4em;
+    text-align: center;
+    max-width: 11rem;
+  }
+  .subtitles {
+    max-width: 91vw;
+    left: 0;
+    padding: 0.863em 1.066em 0.707em;
+    line-height: 1.26;
+  }
+  .cinema {
+    --caption: max(calc(var(--top) + var(--button) + 8.4rem), 24dvh);
+  }
+}
+@media (max-height: 560px) and (min-aspect-ratio: 6/5) {
+  .cinema {
+    --caption: clamp(6.78rem, 24dvh, 8.5rem);
+    --edge: max(0.54rem, env(safe-area-inset-left), env(safe-area-inset-right));
+  }
+  .cinema-top {
+    gap: 0.296rem;
+    --button: 2.56rem;
+  }
+  .cinema-top .skip {
+    gap: 0.31em;
+    padding-inline: 0.75em;
+    font-size: 0.836rem;
+  }
+  .cinema-top .audio-cue {
+    position: absolute;
+    inset: calc(100% + 0.5em) auto auto 0;
+    max-width: 8.5rem;
+    padding: 0.236em 0.4em;
+    font-size: 0.78rem;
+  }
+  .subtitles {
+    max-width: min(calc(100vw - 19rem), 23em);
+    font-size: clamp(0.95rem, min(3.82vmin, 2.7vw), 1.1rem);
+    padding: 0.769em 1em 0.656em;
+    left: 0;
+  }
+}
+@media (max-height: 560px) and (max-width: 554px), (max-height: 560px) and (max-aspect-ratio: 6/5) {
+  .cinema {
+    --caption: calc(var(--top) + var(--button) + 6.449rem);
+  }
+  .cinema-top .audio-cue {
+    position: static;
+    max-width: 10.73rem;
+  }
+  .subtitles {
+    max-width: 94vw;
+    padding: 0.716em 0.938em 0.62em;
+    font-size: 0.96rem;
+    line-height: 1.19;
+  }
+}
+/* The controls can flank a wide speech bubble on shallow phones.
+   Stack the language switch under Skip before it reaches Mia’s caption. */
+@media (max-height: 560px) and (min-aspect-ratio: 6/5) and (min-width: 555px) and (max-width: 820px) {
+  .story-languages {
+    position: absolute;
+    top: calc(100% + 0.41rem);
+    right: 0;
+  }
+}
+@media (min-width: 1081px) and (min-aspect-ratio: 7/5) and (max-aspect-ratio: 8/5) {
+  .subtitles {
+    left: calc((var(--center) - 50%) * 0.58);
+  }
+}
+@media (max-width: 470px) {
+  .cinema {
+    --caption: max(calc(var(--top) + var(--button) + 9.5rem), 24dvh);
+  }
+  .cinema-top .audio-cue {
+    position: absolute;
+    top: calc(100% + 0.4rem);
+    left: 0;
+    max-width: 100%;
+    padding-inline: 0.7em;
+    white-space: nowrap;
+  }
+}
+@media (max-width: 354px) {
+  .cinema-top {
+    gap: 0.2rem;
+    --button: 2.5rem;
+  }
+  .cinema-top .skip {
+    font-size: 0.81rem;
+    padding-inline: 0.58em;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .subtitles {
+    transition: none;
+  }
+}
+
+/* The dialog, including its backdrop, lives above the WebGL canvas. */
+#stage[data-dissolve] {
+  background: radial-gradient(ellipse at 50% 63%, #402947, #1d1632 63%, #17112a);
+}
+#stage[data-dissolve] :is(#world, #game > div, dialog),
+#stage[data-dissolve] dialog::backdrop {
+  opacity: var(--reveal, 1);
+}
+#stage[data-dissolve] #game,
+#stage[data-dissolve] #game *,
+#stage[data-dissolve] dialog::backdrop {
+  pointer-events: none;
+}

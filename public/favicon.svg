@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Einmal Licht an, Köln</title>
+  <defs>
+    <radialGradient id="dusk" cx=".62" cy=".73" r=".88">
+      <stop stop-color="#863e59"/>
+      <stop offset=".58" stop-color="#432745"/>
+      <stop offset="1" stop-color="#171533"/>
+    </radialGradient>
+    <linearGradient id="wing" x1="0" x2="1" y1=".9" y2=".1">
+      <stop stop-color="#ffc16b"/>
+      <stop offset="1" stop-color="#fff4c9"/>
+    </linearGradient>
+  </defs>
+  <style>
+    @media (max-width: 24px) { .fine { display: none } }
+    @media (max-width: 24px) { .yarn { stroke-width: 5.5 } }
+  </style>
+  <rect id="patch" width="64" height="64" rx="15" fill="url(#dusk)"/>
+  <rect class="fine" x="3" y="3" width="58" height="58" rx="12" fill="none" stroke="#ffce91" stroke-opacity=".62" stroke-width="1.25" stroke-linecap="round" stroke-dasharray="3 4"/>
+  <g fill="none" stroke-linecap="round" class="yarn" stroke-width="4">
+    <path d="M3 47C18 40 22 56 13 54S8 44 24 34" stroke="#55142f" transform="translate(0 1.65)"/>
+    <path d="M3 47C18 40 22 56 13 54S8 44 24 34" stroke="#ff5547"/>
+    <path class="fine" d="M3 46C18 39 22 55 13 53S8 43 24 33" stroke="#ffb16e" stroke-width="1"/>
+  </g>
+  <path d="M7 22L57 11 33 53 24 39 18 42 21 32Z" fill="#260d31" opacity=".8" transform="translate(0 2)"/>
+  <path d="M7 22L57 11 33 53 23 37Z" fill="#fff5ce"/>
+  <path d="M21 32L57 11 18 42Z" fill="#df7554"/>
+  <path d="M18 42L57 11 25 38Z" fill="#84334b"/>
+  <path d="M24 35L57 11 33 53Z" fill="url(#wing)"/>
+  <path d="M32.3 49L24 35 57 11" fill="none" stroke="#fff9df" stroke-width="1.8"/>
+  <path class="fine" d="M14 20.5L26.5 29M29.5 31.7L37.8 44.5" fill="none" stroke="#df6956" stroke-width="2.4"/>
+  <path d="M18 6Q19 11 24 12Q19 13 18 18Q17 13 12 12Q17 11 18 6Z" fill="#ffbe57"/>
+</svg>

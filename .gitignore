@@ -1,0 +1,10 @@
+node_modules/
+dist/
+portable/
+.sites-runtime/
+.DS_Store
+*.log
+*.local
+.env*
+test-results/
+coverage/
