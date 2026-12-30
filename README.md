@@ -198,3 +198,9 @@ Der zusätzliche Test `node tests/deliveries.mjs` prüft die eigenständige HTML
 Als räumliche Vorbilder dienten unter anderem die Beschreibungen zu [Ehrenfeld](https://www.koelntourismus.de/kunst-kultur/veedel/detail/ehrenfeld) und zum [Rheinauhafen](https://www.koelntourismus.de/kunst-kultur/veedel/detail/rheinauhafen) bei KölnTourismus. Für einzelne Bauwerke waren die Ansichten von [Heliosturm](https://www.kuladig.de/Objektansicht/O-43500-20120316-2), [Neptunbad](https://www.kuladig.de/Objektansicht/KLD-355924) und [Severinsbrücke](https://www.stadt-koeln.de/leben-in-koeln/verkehr/bruecken/severinsbruecke) hilfreich. Sämtliche Spielfiguren und Modelle entstehen aus der Geometrie im Projekt.
 
 [Prüfprotokoll](docs/TESTS.md) · [Wettbewerbsentwurf](docs/ASTRA.md)
+
+## Lizenz / License
+
+Der eigene Softwarecode steht, soweit Manuel die entsprechenden Rechte besitzt, unter der [PolyForm Noncommercial License 1.0.0](LICENSE). Kreative Inhalte und Drittanbietermaterial sind davon ausgenommen; Einzelheiten: [LICENSE-SCOPE.md](LICENSE-SCOPE.md) und [Drittanbieterhinweise](public/credits.txt).
+
+The original software is source-available under the [PolyForm Noncommercial License 1.0.0](LICENSE). Creative assets and third-party materials are excluded as detailed in [LICENSE-SCOPE.md](LICENSE-SCOPE.md) and the [third-party notices](public/credits.txt).
