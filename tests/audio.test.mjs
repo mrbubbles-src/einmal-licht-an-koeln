@@ -185,3 +185,34 @@ test('test sound distinguishes a stopped clock, unavailable meter, silence and r
     assert.equal(disconnected, true)
   }
 })
+
+test('returning to a phone keeps the activated context when iOS stays busy for 1.25s', (t) => {
+  const events = new EventTarget()
+  globalThis.addEventListener = events.addEventListener.bind(events)
+  globalThis.document = Object.assign(new EventTarget(), { hidden: false })
+  t.mock.getter(navigator, 'userAgent', () => 'Mozilla/5.0 (iPhone) CriOS Mobile/15E148')
+  t.mock.timers.enable({ apis: ['setTimeout', 'Date'] })
+  globalThis.window = { AudioContext: class {}, setTimeout, setInterval: assert.fail }
+  let busyUntil = 0
+  const music = {
+    balance() {}, pause() {}, retry: assert.fail,
+    get needsGesture() { return this.state !== 'running' },
+    clock() { return () => this.state === 'running' },
+    play(on) { this.state = !on ? undefined : Date.now() < busyUntil ? 'suspended' : 'running' },
+    reconnect() { this.play(true) },
+  }
+  const playback = new Playback(music, { sound: true, music: 80, effects: 80 },
+    { popup: new EventTarget(), testStatus() {}, audioCue() {} })
+  playback.sync()
+  t.mock.timers.tick(500)
+  events.dispatchEvent(new Event('blur'))
+  busyUntil = Date.now() + 1250
+  events.dispatchEvent(new Event('focus'))
+  t.mock.timers.tick(500)
+  t.mock.timers.tick(500)
+  assert.equal(music.state, 'suspended')
+  t.mock.timers.tick(500)
+  assert.equal(music.state, 'running')
+  t.mock.timers.tick(2000)
+  assert.equal(playback.waitingForInput, false)
+})

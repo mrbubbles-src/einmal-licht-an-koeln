@@ -125,13 +125,13 @@ async function check(browser, automatic) {
     assert.equal(await page.evaluate(() => sample.contexts[0].state), 'closed')
 
     // Returning before the OS gives the device back should not destroy a
-    // healthy graph. First resume is denied, next one works without input.
+    // healthy graph, even if the device stays busy for over a second.
     await page.evaluate(async () => {
       switchApp(true)
       const ctx = sample.contexts.at(-1)
       await ctx.suspend()
       const resume = ctx.resume.bind(ctx)
-      const until = performance.now() + 250
+      const until = performance.now() + 1250
       ctx.resume = () => performance.now() < until ? Promise.reject(new Error('busy')) : resume()
       switchApp(false)
     })

@@ -231,6 +231,19 @@ export class Hud {
       this.say(name + '. ' + this.instruction(j) + ' ' + this.progressText(j))
     }
     this.tabStops(this.copy)
+    if (screen === 'cover') this.spaceTitle()
+  }
+  private spaceTitle() {
+    const motto = this.copy.querySelector<HTMLElement>('.motto')
+    const city = this.copy.querySelector<HTMLElement>('.brand h1 em')
+    if (!motto || !city) return
+    motto.style.removeProperty('margin-top')
+    if (!matchMedia('(max-aspect-ratio: 104/100)').matches) return
+    // CSS transforms and the letterpress shadow extend beyond the grid row.
+    // Use the rendered lower corner of the K, including the shadow.
+    const bottom = city.getBoundingClientRect().bottom + parseFloat(getComputedStyle(city).fontSize) * 0.13
+    const missing = Math.ceil(bottom + 14 - motto.getBoundingClientRect().top)
+    if (missing > 0) motto.style.marginTop = missing + 'px'
   }
   focusBoard() {
     // Restore the start of the button group, without preselecting a route.
@@ -243,6 +256,7 @@ export class Hud {
     return top && bottom ? { top, bottom } : undefined
   }
   position(layout: Layout) {
+    if (this.state.screen === 'cover') this.spaceTitle()
     const cue = this.copy.querySelector('.audio-cue')
     if (cue) {
       const host = this.cueHost()

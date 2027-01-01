@@ -114,7 +114,7 @@ export class Playback {
       this.away = false
       this.blurred = false
       if (!document.hidden) this.seen = true
-      if (!this.watch && !document.hidden) this.sync(true)
+      if (!document.hidden && (!this.watch || music.needsGesture)) this.sync(true)
     }
     const leave = () => {
       this.away = true
@@ -271,7 +271,7 @@ export class Playback {
   }
   // Focus, resume and visibility often arrive together. One bounded check
   // covers them all, including a "running" context with a frozen clock.
-  private verifyClock(attempts: number) {
+  private verifyClock(attempts: number, delay = 500) {
     const clock = this.music.clock()
     if (!clock) return
     this.watch = window.setTimeout(() => {
@@ -281,6 +281,14 @@ export class Playback {
         this.interrupted = false
         this.stalled = false
         this.checkStart()
+        return
+      }
+      // iOS can return focus well before the audio device. Replacing a
+      // previously working suspended context would lose its activation.
+      if (this.started && this.music.needsGesture && this.music.state !== 'closed' && delay < 2000) {
+        this.interrupted = true
+        this.music.reconnect()
+        this.verifyClock(0, delay * 2)
         return
       }
       if (!attempts) {
@@ -296,7 +304,7 @@ export class Playback {
         this.sync()
       }
       this.verifyClock(attempts - 1)
-    }, 500)
+    }, delay)
   }
   toggle() {
     if (this.waiting && this.state.panel === 'intro') {
