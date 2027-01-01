@@ -146,6 +146,7 @@ class FlightGame {
       (master) => this.books[master ? 'master' : 'classic'] ?? empty(master)
     )
     this.playback = new Playback(this.music, this.state, this.hud, () => this.storePreferences())
+    this.playback.onBackgroundFrame = (dt) => this.advanceIntro(dt, false)
     this.layout = layout(innerWidth, innerHeight, this.journey.pattern)
     this.stage = new Stage(canvas)
     this.show('cover')
@@ -678,16 +679,9 @@ class FlightGame {
     image.click()
     this.tell('savedPhoto')
   }
-  private render = (now: number) => {
-    requestAnimationFrame(this.render)
-    if (this.blocked || document.hidden) return
-    // The flight simulation needs small steps. The film samples absolute
-    // poses, so it can keep up with audio even on a slow rendering device.
-    const dt = clamp((now - this.last) / 1000, 0, this.state.story || this.noticeFrame ? 0.25 : 0.066)
-    this.last = now
+  private advanceIntro(dt: number, visible: boolean) {
     if (this.exit?.(dt)) this.exit = undefined
-    const { panel, reduce, screen } = this.state
-    this.music.update()
+    const { panel, reduce } = this.state
     if (this.noticeFrame) {
       if (this.noticeFrame(dt)) return
       this.noticeFrame = undefined
@@ -706,6 +700,7 @@ class FlightGame {
       if (page !== story.page || caption !== story.caption || fading !== story.fading)
         this.hud.updateStory()
       if (!reduce) this.music.opening(frame, story.frame)
+      if (!visible) return
       if (this.dirty || frame !== story.frame || seconds !== story.seconds) {
         this.stage.story(story.frame, this.hud.storyFrame(), story.seconds, {
           clock: story.ambient,
@@ -716,6 +711,20 @@ class FlightGame {
       }
       return
     }
+  }
+  private render = (now: number) => {
+    requestAnimationFrame(this.render)
+    if (this.blocked || document.hidden) return
+    // The flight simulation needs small steps. The film samples absolute
+    // poses, so it can keep up with audio even on a slow rendering device.
+    const dt = clamp((now - this.last) / 1000, 0, this.state.story || this.noticeFrame ? 0.25 : 0.066)
+    this.last = now
+    this.music.update()
+    if (this.noticeFrame || this.state.story || this.exit) {
+      this.advanceIntro(dt, true)
+      if (this.noticeFrame || this.state.story) return
+    }
+    const { panel, reduce, screen } = this.state
     if (panel) {
       if (this.dirty) this.draw(0)
       return
@@ -748,6 +757,6 @@ try {
   loading.className = 'fallback'
   const lang = initialLanguage(prefs?.language) === 'de' ? 0 : 1
   loading.innerHTML =
-    '<p>' + words.noGl[lang] + '</p><button class="play">' + words.reload[lang] + '</button>'
+    `<div class="graphics-help"><p>${words.noGl[lang]}</p><button class="play">${words.reload[lang]}</button></div>`
   loading.querySelector('button')!.onclick = () => location.reload()
 }

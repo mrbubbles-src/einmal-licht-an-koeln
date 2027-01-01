@@ -114,7 +114,7 @@ The waltz accompanies your entire flight. It becomes quieter when Mia or Gran sp
 
 The game attempts to play sound directly on load. [The browser determines whether autoplay is allowed.](https://developer.chrome.com/blog/autoplay/) If sound is blocked, the scene continues with subtitles. If playback becomes available during the scene, you hear the currently visible sentence from the beginning. **Voiced intro** on the title screen lets you replay the dialogue at any time. Chrome may allow audio playback when launching the game as an installed web app. If the [audio context is interrupted](https://developer.mozilla.org/en-US/docs/Web/API/BaseAudioContext/state#resuming_interrupted_play_states_in_ios_safari), the game attempts to resume playback when you return or on your next input.
 
-When you switch tabs, the score continues if the browser permits background audio. Dialogue pauses with the pictures. Mobile operating systems can still suspend playback.
+On phones, switching tabs or apps fades out the sound and pauses the intro. On desktop, music and dialogue continue together while the browser allows background playback. Returning to the tab resumes the picture at the current line.
 
 **Test sound** plays two notes. If you can't hear anything, check the game's mute setting, sliders and your device's media volume. You can repeat the sound test or open the link directly in Safari or Chrome. In supported browsers, the game uses the [media audio session setting](https://developer.mozilla.org/en-US/docs/Web/API/AudioSession/type) while playing sound. Other media may pause. Your system volume remains unchanged.
 

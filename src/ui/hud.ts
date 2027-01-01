@@ -425,12 +425,10 @@ export class Hud {
     if (show && previous && previous.parentElement === host) return
     previous?.remove()
     if (show && host) {
-      const { music, effects } = this.state
-      const hint = music && effects ? 'withAudio' : effects ? 'withVoices' : 'withMusic'
       const cue = document.createElement('span')
       cue.className = 'audio-cue'
       cue.setAttribute('role', 'status')
-      cue.innerHTML = `<span aria-hidden="true">${this.text(hint)}</span><span class="sr-only">${this.text('inputAudio')}</span>`
+      cue.innerHTML = `<span aria-hidden="true">${this.text('tapForAudio')}</span><span class="sr-only">${this.text('inputAudio')}</span>`
       host.append(cue)
     }
     this.changeAudio()

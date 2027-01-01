@@ -174,14 +174,6 @@ h1 em {
   .cover {
     display: contents;
   }
-  h1 {
-    --clear: calc(var(--top) + var(--button) + 0.55rem);
-    position: absolute;
-    top: max(17%, calc(var(--clear) + 1.46em));
-    left: 50%;
-    transform: translate(-50%, -50%) rotate(-5deg);
-    font-size: min(13.71vw, 8.5vh, calc((33vh - var(--clear)) / 3.06));
-  }
   .launch:has(.plain) {
     top: min(85%, calc(100% - var(--under) - 5.25rem));
   }
@@ -209,7 +201,7 @@ dialog {
   from { visibility: hidden }
   to { visibility: visible }
 }
-#loading.fallback, .fallback {
+.fallback {
   position: absolute;
   inset: 0;
   display: flex;
@@ -228,10 +220,38 @@ dialog {
 .fallback p { max-width: 34em }
 .fallback a { color: var(--sun); padding: .65rem }
 @media (max-aspect-ratio: 1/1) {
-  #loading.fallback, .fallback {
+  .fallback {
     background: linear-gradient(transparent 25%, #181732ed 65%), url('/koeln-quadrat.jpg') center top / 100% auto no-repeat var(--night);
   }
 }
+/* Keep the whole cover visible without WebGL. The help occupies its
+   own row so it cannot obscure the lettering or the skyline. */
+#loading.fallback {
+  display: grid;
+  grid-template-rows: minmax(6rem, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  place-content: stretch;
+  gap: 0;
+  padding: 0;
+  background: var(--night);
+}
+#loading.fallback::before {
+  content: '';
+  place-self: stretch;
+  background: url('/koeln-am-abend.jpg') center bottom / contain no-repeat;
+}
+@media (max-aspect-ratio: 1/1) {
+  #loading.fallback::before { background-image: url('/koeln-quadrat.jpg') }
+}
+#loading .graphics-help {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: .75rem 1.5rem;
+  padding: 1rem var(--side) var(--under);
+}
+#loading .graphics-help p { flex: 1 1 17rem }
 #loading p {
   max-width: 23em;
   font:

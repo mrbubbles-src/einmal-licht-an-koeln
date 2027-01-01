@@ -394,7 +394,7 @@ export async function quietPause(browser, url, monitor) {
   await page.waitForTimeout(412)
   await reset()
   await page.waitForTimeout(860)
-  assert.ok((await read()).peak < 0.0005)
+  assert.ok((await read()).peak > 0.0005)
   assert.equal(await page.evaluate(() => sample.outputPeak), 0)
   await page.close()
   console.log('OK · active music in pause, gain 30% → 9.6% → 30%, mute, hidden tab')

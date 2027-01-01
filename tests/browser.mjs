@@ -95,6 +95,12 @@ async function checkControls(page) {
         )
           problems.push('overlap ' + name + ' and ' + b.name)
       }
+    const title = document.querySelector('.brand h1')
+    const motto = document.querySelector('.brand .motto')
+    if (title && motto && matchMedia('(max-aspect-ratio: 104/100)').matches) {
+      const gap = motto.getBoundingClientRect().top - title.getBoundingClientRect().bottom
+      if (gap < 6) problems.push('title too close to motto: ' + gap)
+    }
     return problems
   })
   assert.deepEqual(issues, [])
@@ -261,6 +267,11 @@ async function limited(browser) {
     Object.defineProperty(window, 'AudioContext', { value: undefined })
   })
   await load(page)
+  for (const height of [680, 720, 740, 741, 760, 800, 844]) {
+    await page.setViewportSize({ width: 393, height })
+    await checkControls(page)
+  }
+  await page.setViewportSize({ width: 320, height: 568 })
   await action(page, 'mixer').tap()
   await action(page, 'audioTest').tap()
   assert.equal(await page.locator('.test-result').innerText(), words.audioUnavailable[0])

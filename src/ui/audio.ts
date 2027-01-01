@@ -21,6 +21,11 @@ export class Playback {
   private session?: { target: AudioSession; before: string }
   private interacted = false
   private backgroundTimer = 0
+  private readonly mobile =
+    typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse) and (hover: none)').matches
+  private seen = !document.hidden
+  onBackgroundFrame?: (seconds: number) => void
+  private releaseTimer = 0
   private watch = 0
   private stalled = false
   private interrupted = false
@@ -90,6 +95,7 @@ export class Playback {
     }
     const back = () => {
       this.away = false
+      if (!document.hidden) this.seen = true
       if (!this.watch && !document.hidden) this.sync(true)
     }
     const leave = () => {
@@ -104,9 +110,6 @@ export class Playback {
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) {
         this.clear()
-        // The animation and subtitles stop here. Keep only the score
-        // running, on its own clock, until the tab returns or is frozen.
-        music.speak()
         this.sync()
       } else back()
     })
@@ -188,25 +191,45 @@ export class Playback {
     }
   }
 
+  private get backgroundAllowed() {
+    return this.seen && !this.mobile && !this.away && !this.unavailable
+  }
   private get enabled() {
     const { sound, music, effects } = this.state
-    if (document.hidden && (!this.started || !music)) return false
+    if (document.hidden && (!this.started || !this.backgroundAllowed)) return false
     return sound && (music > 0 || effects > 0) && !this.away && !this.unavailable
   }
   sync(request = false) {
     const { panel, story } = this.state
     const enabled = this.enabled
-    this.route(Boolean(enabled && (this.interacted || this.started) && window.AudioContext))
+    clearTimeout(this.releaseTimer)
+    if (enabled && (this.interacted || this.started) && window.AudioContext) this.route(true)
     this.music.pause(panel === 'intro' ? !!story?.paused : !!panel && panel !== 'mixer')
-    const background = document.hidden && enabled
+    const background = document.hidden && this.backgroundAllowed
     clearInterval(this.backgroundTimer)
-    if (background) {
-      // Hidden tabs can batch timers to one tick per second.
-      const fill = () => this.music.update(1.4)
+    if (!background || !enabled) this.music.play(enabled)
+    if (background && ((enabled && this.state.music) || story || this.state.screen === 'cover')) {
+      // Desktop browsers may batch timers. Keep dialogue on the film
+      // timeline without drawing hidden WebGL frames or replaying a freeze.
+      let last = performance.now()
+      const fill = () => {
+        if (enabled && this.state.music) this.music.update(1.4)
+      }
       fill()
-      this.backgroundTimer = window.setInterval(fill, 500)
+      this.backgroundTimer = window.setInterval(() => {
+        if (!document.hidden || !this.backgroundAllowed) return
+        const now = performance.now()
+        const dt = Math.min(1.5, (now - last) / 1000)
+        last = now
+        fill()
+        if (!enabled || this.music.state === 'running') this.onBackgroundFrame?.(dt)
+      }, story ? 100 : 500)
     }
-    if (!background) this.music.play(enabled)
+    if (!enabled && this.session) {
+      // Changing the iOS audio route before the gain has faded can cut
+      // through a note. Cancel the release if playback resumes meanwhile.
+      this.releaseTimer = window.setTimeout(() => this.route(false), 200)
+    }
     if (!enabled || background) {
       clearTimeout(this.watch)
       this.watch = 0

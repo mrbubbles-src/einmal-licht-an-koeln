@@ -49,27 +49,25 @@ kbd {
   border-radius: 0.41em;
 }
 @media (max-aspect-ratio: 104/100) {
+  /* Use the actual space between the toolbar and the skyline. Mobile
+     browser chrome can change that height independently of vh. */
   .brand {
-    display: contents;
-  }
-  .motto {
+    --caption: clamp(.8rem, 3.98vw, 1.165rem);
     position: absolute;
-    left: 0;
-    right: 0;
-    top: 31.65%;
-    font-size: clamp(0.889rem, 3.98vw, 1.165rem);
+    inset: calc(var(--top) + var(--button) + .5rem) 0 65%;
+    container-type: size;
+    align-content: center;
+    gap: 0;
   }
-}
-@media (max-aspect-ratio: 104/100) and (min-height: 741px) {
-  h1 {
-    font-size: min(13.71vw, 7.32vh, calc((30.4vh - var(--clear)) / 3.32));
-    top: max(17%, calc(var(--clear) + 1.65em));
+  .brand h1 {
+    /* The three lines occupy 2.88em. Reserve space for the rotation,
+       shadow and caption in the same grid, even when the bars resize. */
+    font-size: min(13.71vw, calc((100cqh - 1.35 * var(--caption)) / 3.56));
+    margin-block: .2em .48em;
   }
-}
-@media (max-aspect-ratio: 104/100) and (max-height: 740px) {
   .motto {
-    top: 33.69%;
-    font-size: 0.91rem;
+    font-size: var(--caption);
+    text-wrap: balance;
   }
 }
 @media (pointer: coarse) {

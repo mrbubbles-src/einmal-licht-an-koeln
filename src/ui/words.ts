@@ -32,7 +32,7 @@ export const words = {
   audioPlaying: ['Hörprobe …', 'Playing two notes…'],
   voicedIntro: ['Intro mit Stimmen', 'Voiced intro'],
   withAudio: ['Mit Musik und Stimmen', 'With music and voices'],
-  withVoices: ['Mit Stimmen', 'With voices'],
+  tapForAudio: ['Für Ton tippen', 'Tap for sound'],
   withMusic: ['Mit Musik', 'With music'],
   listenHint: ['Du hörst nichts?\nTippe oder klicke einmal ins Bild.', 'Can’t hear anything?\nTap or click anywhere.'],
   skipNotice: ['Hinweis überspringen', 'Skip this message'],
