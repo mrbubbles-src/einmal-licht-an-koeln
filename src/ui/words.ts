@@ -461,9 +461,32 @@ export const words = {
     'Tap a destination. Drag to orbit, pinch or scroll to zoom.',
   ],
   back: ['Zurück zur Stadt', 'Back to the city'],
-  noGl: [
-    'Bitte aktiviere die Grafikbeschleunigung für WebGL 2 und lade das Spiel neu.',
-    'Please enable hardware acceleration for WebGL 2 and reload the game.',
+  startupError: ['Das Spiel konnte nicht starten. Bitte lade die Seite neu.', 'The game could not start. Please reload the page.'],
+  noGl: ['WebGL 2 ist nicht verfügbar.', 'WebGL 2 is unavailable.'],
+  graphicsHelp: ['Grafikhilfe öffnen', 'Graphics help'],
+  graphicsFirst: [
+    'Das Spiel braucht WebGL 2 für die 3D-Stadt. Schließe zuerst andere Spiele oder 3D-Tabs und lade die Seite neu. Die Menünamen können je nach Version abweichen.',
+    'The game needs WebGL 2 to display the 3D city. First close other games or 3D tabs and reload. Menu names may vary by version.',
+  ],
+  graphicsMobile: [
+    'Auf dem Handy oder Tablet gibt es meist keinen WebGL-Schalter. Öffne den Link direkt im Browser, aktualisiere Browser und Betriebssystem und starte das Gerät neu. Auf iPhone und iPad wird Safari mit dem System aktualisiert.',
+    'Phones and tablets usually have no WebGL switch. Open the link directly in your browser, update the browser and operating system, then restart the device. Safari updates with iOS or iPadOS.',
+  ],
+  graphicsChromium: [
+    'Öffne die Browsereinstellungen und suche nach „Grafikbeschleunigung“ oder „Hardwarebeschleunigung“. Aktiviere sie, falls verfügbar, unter „System“ oder bei Edge unter „System und Leistung“. Starte den Browser neu.',
+    'Search browser settings for “graphics acceleration” or “hardware acceleration”. Enable it if available under System, or System and performance in Edge. Restart the browser.',
+  ],
+  graphicsFirefox: [
+    'Einstellungen → Allgemein → Leistung. Deaktiviere „Empfohlene Leistungseinstellungen verwenden“, um die Optionen zu sehen. Aktiviere die Hardwarebeschleunigung, falls verfügbar, und starte Firefox neu.',
+    'Settings → General → Performance. Uncheck “Use recommended performance settings” to show the options. Enable hardware acceleration if available and restart Firefox.',
+  ],
+  graphicsSafari: [
+    'Safari verwendet WebGL 2 auf unterstützten Macs automatisch. Aktualisiere macOS und Safari über die Softwareaktualisierung und starte Safari neu.',
+    'Safari uses WebGL 2 automatically on supported Macs. Update macOS and Safari in Software Update and restart Safari.',
+  ],
+  graphicsLast: [
+    'Falls es weiterhin nicht klappt, prüfe am Computer die Grafiktreiber oder versuche einen anderen Browser. Ältere Geräte und verwaltete Browser unterstützen WebGL 2 eventuell nicht.',
+    'If this persists, check your desktop graphics drivers or try another browser. Older devices and managed browsers may not support WebGL 2.',
   ],
   reload: ['Neu laden', 'Reload'],
   lost: ['Die Grafik wird wiederhergestellt …', 'Restoring the graphics …'],

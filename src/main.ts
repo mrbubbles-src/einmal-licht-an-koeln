@@ -749,14 +749,42 @@ class FlightGame {
   }
 }
 
+function graphicsHelp(lang: 0 | 1) {
+  const section = (browser: string, key: Word) =>
+    `<details name="graphics"><summary>${browser}</summary><p>${words[key][lang]}</p></details>`
+  return `<details class="browser-help">
+    <summary>${words.graphicsHelp[lang]}</summary>
+    <p>${words.graphicsFirst[lang]}</p>
+    ${section('iPhone, iPad &amp; Android', 'graphicsMobile')}
+    ${section('Chrome, Edge &amp; Brave · Desktop', 'graphicsChromium')}
+    ${section('Firefox · Desktop', 'graphicsFirefox')}
+    ${section('Safari · Mac', 'graphicsSafari')}
+    <p>${words.graphicsLast[lang]}</p>
+  </details>`
+}
+
 try {
   new FlightGame()
 } catch (error) {
   console.error(error)
   loading.hidden = false
   loading.className = 'fallback'
-  const lang = initialLanguage(prefs?.language) === 'de' ? 0 : 1
-  loading.innerHTML =
-    `<div class="graphics-help"><p>${words.noGl[lang]}</p><button class="play">${words.reload[lang]}</button></div>`
+  loading.removeAttribute('role')
+  loading.lang = initialLanguage(prefs?.language)
+  const lang = loading.lang === 'de' ? 0 : 1
+  // The constructor can fail after WebGL was already initialized.
+  let graphicsUnavailable = true
+  try {
+    const gl = canvas.getContext('webgl2')
+    graphicsUnavailable = !gl || gl.isContextLost()
+  } catch {
+    // Privacy controls can also reject context creation with an exception.
+  }
+  const message = graphicsUnavailable ? words.noGl : words.startupError
+  loading.innerHTML = `<div class="graphics-help">
+    <p role="alert">${message[lang]}</p>
+    ${graphicsUnavailable ? graphicsHelp(lang) : ''}
+    <button class="play">${words.reload[lang]}</button>
+  </div>`
   loading.querySelector('button')!.onclick = () => location.reload()
 }

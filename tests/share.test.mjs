@@ -77,3 +77,18 @@ test('icon links include a vector, three native tab sizes and two touch icons', 
     png(ico.subarray(offset, offset + ico.readUInt32LE(pos + 8)), size)
   }
 })
+
+test('browser instructions and reload work without the game module', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8')
+  const help = html.match(/<section id="script-help"[^>]*>([\s\S]*?)<\/section>/)[1]
+  assert.doesNotMatch(help, /onclick|<script/)
+  assert.match(help, /<a href="">Neu laden · Reload<\/a>/)
+  const sections = help.split('<details name="scripts"')
+  assert.equal(sections.length, 3)
+  for (const language of sections.slice(1)) {
+    for (const browser of ['Brave', 'Safari', 'Chrome', 'Edge', 'Firefox', 'Samsung Internet'])
+      assert.ok(language.includes(browser))
+    assert.equal(language.match(/<summary>/g).length, 5)
+    assert.equal(language.match(/<\/details>/g).length, 5)
+  }
+})
