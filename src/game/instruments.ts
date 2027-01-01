@@ -129,16 +129,25 @@ export class Orchestra {
       return undefined
     }
   }
-  play(value: boolean) {
+  play(value: boolean, leavingMobile = false) {
     clearTimeout(this.standby)
     if (value && this.ctx.state !== 'running') void this.ctx.resume().catch(() => {})
-    this.gate.gain.setTargetAtTime(value ? 1 : 0, this.ctx.currentTime, 0.018)
-    // Give the output gain time to fade before releasing the device.
-    if (!value) {
-      this.standby = window.setTimeout(() => {
-        if (this.ctx.state === 'running') void this.ctx.suspend().catch(() => {})
-      }, 180)
+    const now = this.ctx.currentTime
+    const gain = this.gate.gain
+    // A quick return must also cancel the pending silence on the audio clock.
+    gain.cancelScheduledValues(now)
+    if (value) {
+      gain.setTargetAtTime(1, now, 0.018)
+      return
     }
+    // Mobile browsers can freeze JS timers in the app switcher. Schedule
+    // silence on the final mix (including reverb) while we still have time.
+    const fade = leavingMobile ? 0.04 : 0.18
+    gain.setTargetAtTime(0, now, fade / 10)
+    gain.setValueAtTime(0, now + fade)
+    this.standby = window.setTimeout(() => {
+      if (this.ctx.state === 'running') void this.ctx.suspend().catch(() => {})
+    }, leavingMobile ? 60 : 180)
   }
   mix(music: number, effects: number, initial = false, fade = 0.029) {
     // Set both gains before opening the gate, including on the very first tap.

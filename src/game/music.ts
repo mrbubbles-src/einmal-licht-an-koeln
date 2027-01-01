@@ -130,7 +130,9 @@ export class MusicBox {
     o.air(860, 3670, 0, 0.369, 0.044, 0.1)
     o.pluck('harp', 69, 0.028, 0.107, 0.956)
   }
-  play(value: boolean) {
+  play(value: boolean, leavingMobile = false) {
+    // blur, visibilitychange and pagehide can describe the same departure.
+    if (!value && !this.active) return
     if (!value) this.speak()
     if (this.orchestra?.ctx.state === 'closed') {
       this.orchestra = undefined
@@ -155,7 +157,7 @@ export class MusicBox {
     // Resume on the same clock, without starting the next beat on top of it.
     if (value && !this.active) this.next = Math.max(this.next, o.ctx.currentTime + 0.042)
     this.active = value
-    o.play(value)
+    o.play(value, leavingMobile)
   }
   reconnect() {
     const ctx = this.orchestra?.ctx

@@ -230,12 +230,16 @@ export class Playback {
   sync(request = false) {
     const { panel, story } = this.state
     const enabled = this.enabled
-    clearTimeout(this.releaseTimer)
+    const leavingMobile = this.mobile && this.paused
+    if (enabled) {
+      clearTimeout(this.releaseTimer)
+      this.releaseTimer = 0
+    }
     if (enabled && (this.interacted || this.started) && window.AudioContext) this.route(true)
     this.music.pause(panel === 'intro' ? !!story?.paused : !!panel && panel !== 'mixer')
     const background = document.hidden && this.backgroundAllowed
     clearInterval(this.backgroundTimer)
-    if (!background || !enabled) this.music.play(enabled)
+    if (!background || !enabled) this.music.play(enabled, leavingMobile)
     if (background && ((enabled && this.state.music) || story || this.state.screen === 'cover')) {
       // Desktop browsers may batch timers. Keep dialogue on the film
       // timeline without drawing hidden WebGL frames or replaying a freeze.
@@ -253,10 +257,13 @@ export class Playback {
         if (!enabled || this.music.state === 'running') this.onBackgroundFrame?.(dt)
       }, story ? 100 : 500)
     }
-    if (!enabled && this.session) {
+    if (!enabled && this.session && !this.releaseTimer) {
       // Changing the iOS audio route before the gain has faded can cut
       // through a note. Cancel the release if playback resumes meanwhile.
-      this.releaseTimer = window.setTimeout(() => this.route(false), 200)
+      this.releaseTimer = window.setTimeout(() => {
+        this.releaseTimer = 0
+        this.route(false)
+      }, leavingMobile ? 80 : 200)
     }
     if (!enabled || background) {
       clearTimeout(this.watch)

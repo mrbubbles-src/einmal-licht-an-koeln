@@ -1,3 +1,4 @@
+import { Orchestra } from '../src/game/instruments.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { MusicBox } from '../src/game/music.ts'
@@ -215,4 +216,41 @@ test('returning to a phone keeps the activated context when iOS stays busy for 1
   assert.equal(music.state, 'running')
   t.mock.timers.tick(2000)
   assert.equal(playback.waitingForInput, false)
+})
+
+test('mobile exit schedules silence once, and a fast return cancels both clocks', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  globalThis.window = { setTimeout }
+  const scheduled = []
+  const gain = {
+    cancelScheduledValues(time) {
+      while (scheduled.length && scheduled.at(-1).time >= time) scheduled.pop()
+    },
+    setTargetAtTime(value, time, tau) { scheduled.push({ value, time, tau }) },
+    setValueAtTime(value, time) { scheduled.push({ value, time }) },
+  }
+  let suspends = 0
+  const ctx = { currentTime: 1, state: 'running', async suspend() { suspends++ } }
+  const box = new MusicBox()
+  box.orchestra = Object.assign(Object.create(Orchestra.prototype), { ctx, gate: { gain } })
+  box.active = true
+  box.play(false, true)
+  assert.deepEqual(scheduled, [{ value: 0, time: 1, tau: 0.004 }, { value: 0, time: 1.04 }])
+  t.mock.timers.tick(20)
+  ctx.currentTime = 1.02
+  box.play(false, true)
+  assert.equal(scheduled.length, 2)
+  box.play(true)
+  assert.deepEqual(scheduled.at(-1), { value: 1, time: 1.02, tau: 0.018 })
+  t.mock.timers.tick(200)
+  assert.equal(suspends, 0)
+  ctx.currentTime = 2
+  box.play(false, true)
+  t.mock.timers.tick(35)
+  ctx.currentTime = 2.035
+  box.play(false, true)
+  assert.equal(suspends, 0)
+  t.mock.timers.tick(25)
+  assert.equal(suspends, 1)
+  assert.deepEqual(scheduled.at(-1), { value: 0, time: 2.04 })
 })
