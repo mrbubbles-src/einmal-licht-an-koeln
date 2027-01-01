@@ -130,7 +130,7 @@ export class MusicBox {
     o.air(860, 3670, 0, 0.369, 0.044, 0.1)
     o.pluck('harp', 69, 0.028, 0.107, 0.956)
   }
-  play(value: boolean, background = false) {
+  play(value: boolean) {
     if (!value) this.speak()
     if (this.orchestra?.ctx.state === 'closed') {
       this.orchestra = undefined
@@ -155,7 +155,7 @@ export class MusicBox {
     // Resume on the same clock, without starting the next beat on top of it.
     if (value && !this.active) this.next = Math.max(this.next, o.ctx.currentTime + 0.042)
     this.active = value
-    o.play(value, background)
+    o.play(value)
   }
   reconnect() {
     const ctx = this.orchestra?.ctx
@@ -227,9 +227,13 @@ export class MusicBox {
     if (at(4.635)) o.air(3220, 613, 0, 0.295, 0.047, 0.26)
   }
 
-  update() {
+  update(lookAhead = 0.127) {
     const o = this.live
-    if (!o || o.ctx.state !== 'running' || this.next > o.ctx.currentTime + 0.127) return
+    if (!o) return
+    const until = o.ctx.currentTime + lookAhead
+    while (this.next <= until) this.scheduleBeat(o)
+  }
+  private scheduleBeat(o: Orchestra) {
     const time = Math.max(0, this.next - o.ctx.currentTime)
     const bar = Math.floor(this.step / 6) % score.length,
       k = this.step % 6

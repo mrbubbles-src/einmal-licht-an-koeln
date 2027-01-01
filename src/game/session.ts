@@ -304,10 +304,17 @@ export class Journey {
     if (index !== s.index && !this.complete && (s.route.length || s.undone || s.hints)) {
       s.drafts[s.index] = { route: s.route, hints: s.hints, undone: s.undone, advice: s.advice }
     }
-    Object.assign(s, retry ? attempt() : (s.drafts[index] ?? attempt()))
+    // Only a completed flight earns a fresh attempt. A restart of an
+    // unfinished pattern unravels every remaining stitch, including drafts.
+    if (index === s.index && !this.complete) {
+      this.undo(s.route.length)
+      return true
+    }
+    Object.assign(s, s.drafts[index] ?? attempt())
     delete s.drafts[index]
     s.index = index
     this.states = history(this.pattern, s.route)
+    if (retry) this.undo(s.route.length)
     return true
   }
   next() {

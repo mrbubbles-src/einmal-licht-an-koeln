@@ -17,8 +17,12 @@ html = html.replace(/<link rel="stylesheet"[^>]+href="([^"]+)"[^>]*>/, (_, path)
     /url\((['"]?)([^"')]+\.woff2)\1\)/g,
     (_, quote, font) => 'url("' + embed(join(dirname(path), font), 'font/woff2') + '")'
   )
+  const localCss = css.replace(
+    /url\((['"]?)([^"')]+\.jpg)\1\)/g,
+    (_, quote, image) => 'url("' + embed(join(dirname(path), image), 'image/jpeg') + '")'
+  )
   assert.equal(css.match(/data:font\/woff2/g)?.length, 3, 'Expected three game fonts')
-  return '<style>' + css + '</style>'
+  return '<style>' + localCss + '</style>'
 })
 html = html
   // file:// has no public URL for a link unfurler. Keep the artwork local.

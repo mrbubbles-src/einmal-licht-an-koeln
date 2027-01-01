@@ -201,6 +201,37 @@ h1 em {
 dialog {
   touch-action: pan-y;
 }
+/* Allow a slow module download before explaining script permissions. */
+#script-help {
+  animation: show-help 0s 5s backwards !important;
+}
+@keyframes show-help {
+  from { visibility: hidden }
+  to { visibility: visible }
+}
+#loading.fallback, .fallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe flex-end;
+  gap: .75rem;
+  padding: var(--top) var(--side) var(--under);
+  overflow: auto;
+  background: linear-gradient(transparent, #181732e8 72%), url('/koeln-am-abend.jpg') center / cover var(--night);
+  font: 750 1rem/1.35 Nunito, sans-serif;
+  text-align: center;
+  text-shadow: 0 1px 5px #181732;
+}
+.fallback h1 { font: 1.65rem Caprasimo, serif }
+.fallback p { max-width: 34em }
+.fallback a { color: var(--sun); padding: .65rem }
+@media (max-aspect-ratio: 1/1) {
+  #loading.fallback, .fallback {
+    background: linear-gradient(transparent 25%, #181732ed 65%), url('/koeln-quadrat.jpg') center top / 100% auto no-repeat var(--night);
+  }
+}
 #loading p {
   max-width: 23em;
   font:

@@ -222,7 +222,7 @@ export class Hud {
           <div class="prompt"></div>
           <div class="actions">
             ${this.button('undo', 'undo', 'undo', 'control')}
-            ${this.button('reset', 'reset', 'reset')}
+            ${this.button('reset', 'reset', 'rewind')}
             ${this.button('hint', 'hint', 'bulb', 'control')}
           </div>
         </div>`
@@ -308,7 +308,7 @@ export class Hud {
         : '')
     for (const action of ['undo', 'reset']) {
       const el = this.copy.querySelector<HTMLButtonElement>('[data-action=' + action + ']')!
-      el.disabled = (action === 'reset' ? !steps && !j.save.hints : !j.save.route.length) || j.complete
+      el.disabled = !j.save.route.length || j.complete
       el.classList.toggle('nudge', j.stranded && action === 'undo')
     }
     this.offerRewind(j)

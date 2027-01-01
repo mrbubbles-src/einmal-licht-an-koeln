@@ -184,7 +184,11 @@ export const words = {
   switch: ['Lichtwechsel', 'Light switch'],
   stitches: ['Stiche', 'stitches'],
   undo: ['Zurück', 'Undo'],
-  reset: ['Muster neu beginnen', 'Restart pattern'],
+  reset: ['Alle Stiche lösen', 'Undo all stitches'],
+  confirmReset: [
+    'Alle Stiche lösen? Jeder gelöste Stich zählt als Schritt zurück. Benutzte Tipps zählen weiter.',
+    'Undo all stitches? Each stitch counts as an undo. Hints already used still count.',
+  ],
   hint: ['Tipp', 'Hint'],
   hintCount: ['Tipps übrig im Veedel', 'Hints left in this district'],
   revisit: [

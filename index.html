@@ -4,6 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#181732" />
+    <noscript><style>#script-help.fallback { animation: none !important }</style></noscript>
     <title>Einmal Licht an, Köln</title>
     <meta name="description" content="Der Wind hat Köln aufgeribbelt. Flieg mit Mia über den Rhein und näh die Stadt aus Filz wieder zusammen. 60 kleine 3D-Rätsel für Handy und Computer." />
     <link rel="canonical" href="https://licht-an.mrbubbles-src.dev/" />
@@ -57,10 +58,12 @@
         </svg>
         <span class="sr-only">Einmal Licht an, Köln</span>
       </div>
-      <noscript>
-        <style>#loading {display: none}</style>
-        Bitte aktiviere JavaScript, um zu spielen. Please enable JavaScript to play.
-      </noscript>
+      <section id="script-help" class="fallback">
+        <h1>Einmal Licht an, Köln</h1>
+        <p>Zum Spielen brauchst du JavaScript. Schalte in Brave über das Löwensymbol „Skripte blockieren“ nur für diese Seite aus und lade sie neu.</p>
+        <p lang="en">Enable JavaScript to play. In Brave, tap the lion, turn off “Block scripts” for this site and reload.</p>
+        <a href="">Neu laden · Reload</a>
+      </section>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>

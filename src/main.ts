@@ -72,6 +72,9 @@ function volume(value: unknown) {
     : defaultVolume
 }
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+// Script blockers can leave scripting enabled but refuse the module,
+// in which case a noscript element would never appear.
+document.getElementById('script-help')?.remove()
 const loading = document.getElementById('loading')!
 const canvas = document.querySelector('canvas')!
 const fresh = (): Aim => ({ over: -1, cursor: null, tip: -1, tug: null, flight: null, miss: -1, wobble: 0 })
@@ -427,6 +430,7 @@ class FlightGame {
     const j = this.journey
     if (j.complete || (!j.save.route.length && !all)) return
     const from = j.current.pin
+    if (all && !window.confirm(this.hud.text('confirmReset'))) return
     if (all) j.select(j.save.index, true)
     else j.undo()
     this.aim = fresh()
@@ -741,6 +745,7 @@ try {
 } catch (error) {
   console.error(error)
   loading.hidden = false
+  loading.className = 'fallback'
   const lang = initialLanguage(prefs?.language) === 'de' ? 0 : 1
   loading.innerHTML =
     '<p>' + words.noGl[lang] + '</p><button class="play">' + words.reload[lang] + '</button>'

@@ -106,15 +106,12 @@ export class Orchestra {
       new Float32Array([0, 1, 0.445, 0.393, 0.23, 0.14, 0.08, 0.059, 0.027])
     )
   }
-  play(value: boolean, background = false) {
+  play(value: boolean) {
     clearTimeout(this.standby)
     if (value && this.ctx.state !== 'running') void this.ctx.resume().catch(() => {})
     this.gate.gain.setTargetAtTime(value ? 1 : 0, this.ctx.currentTime, 0.018)
-    // On iOS a page can freeze before a delayed suspend runs. Release the
-    // audio device now on app switch, but keep the fade for an explicit mute.
-    if (background && !value) {
-      if (this.ctx.state !== 'suspended') void this.ctx.suspend().catch(() => {})
-    } else if (!value) {
+    // Give the output gain time to fade before releasing the device.
+    if (!value) {
       this.standby = window.setTimeout(() => {
         if (this.ctx.state === 'running') void this.ctx.suspend().catch(() => {})
       }, 180)

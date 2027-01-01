@@ -466,3 +466,26 @@ test('migrating an old post flight does not invalidate a current attempt on anot
   assert.deepEqual(merged.route, [perfect[0]])
   assert.ok(merged.introduced[1])
 })
+
+test('reset counts undone stitches and retains hints until this flight is finished', () => {
+  for (const master of [false, true]) {
+    const j = new Journey(empty(master))
+    const path = solution(j.pattern)
+    j.help()
+    j.move(path[0])
+    j.undo()
+    for (const to of path.slice(0, 2)) j.move(to)
+    j.select(0, true)
+    const resumed = new Journey(unpack(pack(j.save)))
+    assert.deepEqual(resumed.save.route, [])
+    assert.equal(resumed.save.undone, 3)
+    assert.equal(resumed.save.hints, 1)
+    assert.equal(resumed.remaining, allowance - 1)
+    for (const to of path) resumed.move(to)
+    assert.ok(resumed.complete)
+    assert.equal(resumed.perfect, false)
+    assert.equal(points(j.pattern, resumed.save.records[0][0]), points(j.pattern, { route: path, hints: 0, undone: 0 }) - 80)
+    resumed.select(0, true)
+    assert.equal(resumed.save.hints + resumed.save.undone, 0)
+  }
+})

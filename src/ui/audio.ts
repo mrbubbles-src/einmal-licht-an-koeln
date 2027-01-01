@@ -20,6 +20,7 @@ export function initialSound() {
 export class Playback {
   private session?: { target: AudioSession; before: string }
   private interacted = false
+  private backgroundTimer = 0
   private watch = 0
   private stalled = false
   private interrupted = false
@@ -42,6 +43,7 @@ export class Playback {
     music.onStateChange = () => {
       // The OS can interrupt the context *after* visibilitychange or focus.
       // Don't wait for another touch when this tab already had sound.
+      if (document.hidden) return
       if (music.state === 'running') {
         this.interrupted = false
         this.stalled = false
@@ -102,6 +104,9 @@ export class Playback {
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) {
         this.clear()
+        // The animation and subtitles stop here. Keep only the score
+        // running, on its own clock, until the tab returns or is frozen.
+        music.speak()
         this.sync()
       } else back()
     })
@@ -156,14 +161,16 @@ export class Playback {
     return (
       !!state &&
       state !== 'closed' &&
-      (this.stalled || (state !== 'running' && !this.started)) &&
+      (this.stalled || state !== 'running') &&
       (this.state.music > 0 || (this.state.panel === 'intro' && this.state.effects > 0))
     )
   }
 
   private checkStart() {
     if (this.music.state === 'running' && this.enabled) {
+      const firstStart = !this.started
       this.started = true
+      if (firstStart && !this.watch) this.verifyClock(2)
       // An allowed autoplay is already audible. On supported phones, give
       // it the same media volume route as playback started by a gesture.
       this.route(true)
@@ -183,22 +190,33 @@ export class Playback {
 
   private get enabled() {
     const { sound, music, effects } = this.state
-    return sound && (music > 0 || effects > 0) && !document.hidden && !this.away && !this.unavailable
+    if (document.hidden && (!this.started || !music)) return false
+    return sound && (music > 0 || effects > 0) && !this.away && !this.unavailable
   }
   sync(request = false) {
     const { panel, story } = this.state
     const enabled = this.enabled
     this.route(Boolean(enabled && (this.interacted || this.started) && window.AudioContext))
     this.music.pause(panel === 'intro' ? !!story?.paused : !!panel && panel !== 'mixer')
-    this.music.play(enabled, document.hidden || this.away)
-    if (!enabled) {
+    const background = document.hidden && enabled
+    clearInterval(this.backgroundTimer)
+    if (background) {
+      // Hidden tabs can batch timers to one tick per second.
+      const fill = () => this.music.update(1.4)
+      fill()
+      this.backgroundTimer = window.setInterval(fill, 500)
+    }
+    if (!background) this.music.play(enabled)
+    if (!enabled || background) {
       clearTimeout(this.watch)
       this.watch = 0
       this.stalled = false
       this.interrupted = false
     }
+    if (document.hidden) return
     this.checkStart()
-    if (enabled && request && (this.interacted || this.started) && !this.watch) this.verifyClock(2)
+    if (enabled && !this.watch && request && (this.interacted || this.started))
+      this.verifyClock(2)
   }
   // Focus, resume and visibility often arrive together. One bounded check
   // covers them all, including a "running" context with a frozen clock.
@@ -231,6 +249,7 @@ export class Playback {
   }
   toggle() {
     if (this.waiting && this.state.panel === 'intro') {
+      if (this.stalled && this.music.state === 'running') this.music.retry()
       // Tapping the speaker in the waiting state is an activation too.
       this.sync(true)
       return

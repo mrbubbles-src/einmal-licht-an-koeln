@@ -159,7 +159,10 @@ export async function campaign(browser, url, monitor, hasTouch) {
   }
   const hint = first('[data-action=hint]')
   assert.equal(await hint.isDisabled(), true)
+  page.once('dialog', (dialog) => dialog.accept())
   await click('reset')
+  assert.equal((await saved()).hints, 3)
+  assert.equal((await saved()).undone, 3)
   assert.equal(await hint.isDisabled(), true)
   assert.deepEqual((await saved()).route, [])
   await reload()
