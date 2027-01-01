@@ -15,14 +15,26 @@ export function initialSound() {
   }
 }
 
+// A phone can report a fine pointer or hover with a connected mouse.
+// iPadOS can also request desktop sites and identify itself as a Mac.
+export function mobilePlayback(device: Navigator, touchOnly: boolean) {
+  const hints = (device as Navigator & { userAgentData?: { mobile?: boolean } }).userAgentData
+  return touchOnly || hints?.mobile === true ||
+    /iPhone|iPad|iPod|Android|Mobile\//i.test(device.userAgent) ||
+    (device.platform === 'MacIntel' && device.maxTouchPoints > 1)
+}
+
 // Web Audio must resume inside the user gesture, before an asynchronous
 // operation or a change of screen. Touches that drag a plane need not click.
 export class Playback {
   private session?: { target: AudioSession; before: string }
   private interacted = false
   private backgroundTimer = 0
-  private readonly mobile =
+  private readonly mobile = mobilePlayback(
+    navigator,
     typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse) and (hover: none)').matches
+  )
+  private blurred = false
   private seen = !document.hidden
   onBackgroundFrame?: (seconds: number) => void
   private releaseTimer = 0
@@ -36,6 +48,7 @@ export class Playback {
   private away = false
   private timeout = 0
   private retry = false
+  private stopMeter?: () => void
   private readonly music: MusicBox
   private readonly state: Display
   private readonly hud: Hud
@@ -48,7 +61,7 @@ export class Playback {
     music.onStateChange = () => {
       // The OS can interrupt the context *after* visibilitychange or focus.
       // Don't wait for another touch when this tab already had sound.
-      if (document.hidden) return
+      if (this.paused || document.hidden) return
       if (music.state === 'running') {
         this.interrupted = false
         this.stalled = false
@@ -71,7 +84,11 @@ export class Playback {
         (event.repeat || event.ctrlKey || event.metaKey || event.altKey)
       )
         return
-      const first = !this.interacted
+      // Embedded browsers sometimes omit focus on return. A trusted
+      // gesture in the visible game also proves that it is active again.
+      const returned = this.blurred && !document.hidden
+      if (returned) this.blurred = false
+      const first = returned || !this.interacted
       this.interacted = true
       if (!state.sound) return
       if (event instanceof KeyboardEvent && state.shortcuts && event.key.toLowerCase() === 'm') {
@@ -86,7 +103,7 @@ export class Playback {
       }
       if (this.stalled && this.enabled) {
         this.stalled = false
-        if (music.state === 'running') music.retry()
+        music.retry()
         this.sync(true)
       } else if (first || music.needsGesture) this.sync(true)
     }
@@ -95,12 +112,20 @@ export class Playback {
     }
     const back = () => {
       this.away = false
+      this.blurred = false
       if (!document.hidden) this.seen = true
       if (!this.watch && !document.hidden) this.sync(true)
     }
     const leave = () => {
       this.away = true
       this.sync()
+    }
+    if (this.mobile) {
+      addEventListener('blur', () => {
+        this.blurred = true
+        this.clear()
+        this.sync()
+      })
     }
     addEventListener('focus', back)
     addEventListener('pageshow', back)
@@ -157,7 +182,7 @@ export class Playback {
     this.waiting = false
   }
 
-  private get waitingForInput() {
+  get waitingForInput() {
     // WebKit can report an interrupted device before the very first tap.
     // Let automatic recovery finish before offering a gesture again.
     const { state } = this.music
@@ -191,13 +216,16 @@ export class Playback {
     }
   }
 
+  get paused() {
+    return this.away || this.unavailable || (this.mobile && (this.blurred || document.hidden))
+  }
   private get backgroundAllowed() {
     return this.seen && !this.mobile && !this.away && !this.unavailable
   }
   private get enabled() {
     const { sound, music, effects } = this.state
     if (document.hidden && (!this.started || !this.backgroundAllowed)) return false
-    return sound && (music > 0 || effects > 0) && !this.away && !this.unavailable
+    return sound && (music > 0 || effects > 0) && !this.paused
   }
   sync(request = false) {
     const { panel, story } = this.state
@@ -236,7 +264,7 @@ export class Playback {
       this.stalled = false
       this.interrupted = false
     }
-    if (document.hidden) return
+    if (this.paused || document.hidden) return
     this.checkStart()
     if (enabled && !this.watch && request && (this.interacted || this.started))
       this.verifyClock(2)
@@ -272,7 +300,10 @@ export class Playback {
   }
   toggle() {
     if (this.waiting && this.state.panel === 'intro') {
-      if (this.stalled && this.music.state === 'running') this.music.retry()
+      if (this.stalled) {
+        this.stalled = false
+        this.music.retry()
+      }
       // Tapping the speaker in the waiting state is an activation too.
       this.sync(true)
       return
@@ -294,6 +325,8 @@ export class Playback {
   }
   clear() {
     clearTimeout(this.timeout)
+    this.stopMeter?.()
+    this.stopMeter = undefined
     this.hud.testStatus()
   }
   test() {
@@ -302,22 +335,43 @@ export class Playback {
     if (!sound) return this.hud.testStatus('audioMuted')
     if (!music && !effects) return this.hud.testStatus('audioZero')
     if (!window.AudioContext) return this.hud.testStatus('audioUnavailable')
-    if (this.retry) this.music.retry()
+    // WebViews may reject a context created before the first gesture.
+    // Rebuild it on the test tap itself, while activation is still valid.
+    if (this.retry || this.stalled || this.music.needsGesture) {
+      clearTimeout(this.watch)
+      this.watch = 0
+      this.stalled = false
+      this.music.retry()
+    }
     this.sync(true)
     this.hud.testStatus('audioPlaying')
     const measure = (tries: number) => {
-      const advanced = this.music.probe()
-      if (!advanced && tries) {
-        this.timeout = window.setTimeout(() => measure(tries - 1), 75)
+      const probe = this.music.probe()
+      if (!probe) {
+        if (tries) this.timeout = window.setTimeout(() => measure(tries - 1), 75)
+        else {
+          this.retry = true
+          this.hud.testStatus('audioBlocked')
+        }
         return
       }
-      this.timeout = window.setTimeout(
-        () => {
-          this.retry = !advanced?.()
-          this.hud.testStatus(this.retry ? 'audioBlocked' : 'audioNotice')
-        },
-        advanced ? 800 : 0
-      )
+      this.stopMeter = probe.meter?.disconnect
+      let signal: boolean | undefined
+      const sample = (remaining: number) => {
+        if (!signal) signal = probe.meter?.signal()
+        if (remaining) {
+          this.timeout = window.setTimeout(() => sample(remaining - 1), 100)
+          return
+        }
+        this.stopMeter?.()
+        this.stopMeter = undefined
+        const advanced = probe.advanced()
+        this.retry = !advanced || signal === false
+        if (!advanced) this.hud.testStatus('audioBlocked')
+        else if (signal === undefined) this.hud.testStatus('audioClock')
+        else this.hud.testStatus(signal ? 'audioNotice' : 'audioSilent')
+      }
+      this.timeout = window.setTimeout(() => sample(7), 100)
     }
     measure(8)
   }

@@ -60,10 +60,14 @@ kbd {
     gap: 0;
   }
   .brand h1 {
-    /* The three lines occupy 2.88em. Reserve space for the rotation,
-       shadow and caption in the same grid, even when the bars resize. */
-    font-size: min(13.71vw, calc((100cqh - 1.35 * var(--caption)) / 3.56));
-    margin-block: .2em .48em;
+    /* Account for the rotated left edge and the deep shadow under Köln.
+       Keep a physical gap even as the browser bars shrink the viewport. */
+    font-size: min(13vw, 5.6svh);
+    font-size: min(13vw, calc((100cqh - 1.35 * var(--caption) - 10px) / 3.85));
+    margin-block: .2em calc(.66em + 10px);
+  }
+  .brand h1 em {
+    line-height: .94;
   }
   .motto {
     font-size: var(--caption);

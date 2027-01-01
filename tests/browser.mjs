@@ -98,8 +98,10 @@ async function checkControls(page) {
     const title = document.querySelector('.brand h1')
     const motto = document.querySelector('.brand .motto')
     if (title && motto && matchMedia('(max-aspect-ratio: 104/100)').matches) {
-      const gap = motto.getBoundingClientRect().top - title.getBoundingClientRect().bottom
-      if (gap < 6) problems.push('title too close to motto: ' + gap)
+      const city = title.querySelector('em')
+      const shadow = parseFloat(getComputedStyle(city).fontSize) * 0.13
+      const gap = motto.getBoundingClientRect().top - city.getBoundingClientRect().bottom - shadow
+      if (gap < 12) problems.push('title too close to motto: ' + gap)
     }
     return problems
   })

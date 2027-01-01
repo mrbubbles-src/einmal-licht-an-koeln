@@ -195,7 +195,10 @@ export class MusicBox {
     const started = o.ctx.currentTime
     o.pluck('felt', 74, 0, 0.119, 0.821, -0.12, bus)
     o.pluck('box', 81, 0.212, 0.081, 1.058, 0.12, bus)
-    return () => o.ctx.state === 'running' && o.ctx.currentTime > started + 0.27
+    return {
+      advanced: () => o.ctx.state === 'running' && o.ctx.currentTime > started + 0.27,
+      meter: o.monitorOutput(),
+    }
   }
   // Do not queue missed sounds during an interruption or while waiting
   // for permission. Notes are scheduled only while the clock is running.

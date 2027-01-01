@@ -24,8 +24,16 @@ export const words = {
     'Audio blocked. Try again or open in a browser.',
   ],
   audioNotice: [
-    'Nichts gehört? Lautstärke prüfen oder im Browser öffnen.',
-    'No sound? Check your volume or open in a browser.',
+    'Tonsignal gemessen. Nichts gehört? Medienlautstärke prüfen oder im Browser öffnen.',
+    'Signal detected. Still silent? Check media volume or open in a browser.',
+  ],
+  audioSilent: [
+    'Kein Signal messbar. Tippe erneut auf „Ton testen“ oder öffne den Link im Browser.',
+    'No signal detected. Test sound again or open the link in a browser.',
+  ],
+  audioClock: [
+    'Wiedergabe läuft. Pegelmessung nicht verfügbar.',
+    'Playback running. Signal meter unavailable.',
   ],
   audioMuted: ['Schalte den Ton für die Hörprobe ein.', 'Turn on sound to play the test.'],
   audioZero: ['Stell einen Regler höher als 0 %.', 'Move either slider above 0%.'],

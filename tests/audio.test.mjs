@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { MusicBox } from '../src/game/music.ts'
 import { Story } from '../src/game/story.ts'
-import { Playback } from '../src/ui/audio.ts'
+import { Playback, mobilePlayback } from '../src/ui/audio.ts'
 
 test('score schedules through throttled timers without duplicates or catch-up bursts', () => {
   const box = new MusicBox()
@@ -55,6 +55,8 @@ test('desktop keeps music and dialogue together until freeze, without hidden aut
     story.advance(dt)
   }
   visible(true)
+  events.dispatchEvent(new Event('blur'))
+  assert.equal(playback.paused, false)
   visible(false)
   now = 500
   tick()
@@ -120,4 +122,66 @@ test('touch phones stop the mix and film together until foregrounded', (t) => {
   document.hidden = false
   document.dispatchEvent(new Event('visibilitychange'))
   assert.deepEqual(mix, [true, false, true])
+})
+
+test('phone browser detection does not depend on CSS hover or pointer mode', () => {
+  for (const browser of ['EdgiOS', 'CriOS', 'FxiOS', 'Safari', 'Brave']) {
+    assert.equal(mobilePlayback({ userAgent: 'Mozilla/5.0 (iPhone) ' + browser }, false), true)
+  }
+  assert.equal(mobilePlayback({ platform: 'MacIntel', maxTouchPoints: 5 }, false), true)
+  assert.equal(mobilePlayback({ userAgentData: { mobile: true } }, false), true)
+  assert.equal(mobilePlayback({ platform: 'MacIntel', maxTouchPoints: 0 }, false), false)
+  assert.equal(mobilePlayback({ platform: 'Win32', maxTouchPoints: 10 }, false), false)
+})
+
+test('phone blur alone pauses, hidden focus cannot restart and visible focus restores sound', (t) => {
+  const events = new EventTarget()
+  globalThis.addEventListener = events.addEventListener.bind(events)
+  globalThis.document = Object.assign(new EventTarget(), { hidden: false })
+  globalThis.window = { AudioContext: class {}, setInterval: assert.fail, setTimeout }
+  t.mock.getter(navigator, 'userAgent', () => 'Mozilla/5.0 (iPhone) Mobile/15E148')
+  const music = {
+    balance() {}, pause() {}, clock() {},
+    play(on) { this.state = on ? 'running' : undefined },
+  }
+  const playback = new Playback(music, { sound: true, music: 80, effects: 80 }, { popup: new EventTarget(), testStatus() {} })
+  playback.sync()
+  events.dispatchEvent(new Event('blur'))
+  assert.equal(playback.paused, true)
+  assert.equal(music.state, undefined)
+  events.dispatchEvent(new Event('focus'))
+  assert.equal(music.state, 'running')
+  document.hidden = true
+  document.dispatchEvent(new Event('visibilitychange'))
+  events.dispatchEvent(new Event('focus'))
+  assert.equal(music.state, undefined)
+  document.hidden = false
+  document.dispatchEvent(new Event('visibilitychange'))
+  assert.equal(playback.paused, false)
+  assert.equal(music.state, 'running')
+})
+
+test('test sound distinguishes a stopped clock, unavailable meter, silence and real samples', () => {
+  const events = new EventTarget()
+  globalThis.addEventListener = events.addEventListener.bind(events)
+  globalThis.document = Object.assign(new EventTarget(), { hidden: false })
+  globalThis.window = { AudioContext: class {}, setTimeout(fn) { fn() } }
+  for (const [advanced, signal, expected] of [
+    [false, false, 'audioBlocked'], [true, undefined, 'audioClock'],
+    [true, false, 'audioSilent'], [true, true, 'audioNotice'],
+  ]) {
+    let disconnected = false
+    let result
+    const music = {
+      balance() {}, pause() {}, clock() {}, play() {}, state: 'running',
+      probe: () => ({ advanced: () => advanced, meter: {
+        signal: () => signal, disconnect() { disconnected = true },
+      } }),
+    }
+    const playback = new Playback(music, { sound: true, music: 80, effects: 80 },
+      { popup: new EventTarget(), testStatus(id) { result = id } })
+    playback.test()
+    assert.equal(result, expected)
+    assert.equal(disconnected, true)
+  }
 })

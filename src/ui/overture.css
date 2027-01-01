@@ -48,6 +48,13 @@
   font: 730 clamp(1rem, 2.7vmin, 1.32rem)/1.4 Nunito, sans-serif;
   color: #ffe1b9;
 }
+.overture > .listen.waiting {
+  padding: .6em 1.4em;
+  border-radius: 2em;
+  background: var(--sun);
+  color: var(--night);
+  font-weight: 900;
+}
 .overture::after {
   content: '';
   border-bottom: 2px dashed #ffc26385;

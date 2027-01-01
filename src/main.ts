@@ -183,7 +183,9 @@ class FlightGame {
     })
     if (this.state.sound && this.state.music > 0 && window.AudioContext) {
       if (this.firstVisit) this.music.preloadVoices(this.hud.lang)
-      this.noticeFrame = soundNotice(this.hud, this.state, () => this.playback.toggle())
+      this.noticeFrame = soundNotice(
+        this.hud, this.state, () => this.playback.toggle(), () => this.playback.waitingForInput
+      )
     } else this.begin()
     this.last = performance.now()
     this.render(this.last)
@@ -714,7 +716,10 @@ class FlightGame {
   }
   private render = (now: number) => {
     requestAnimationFrame(this.render)
-    if (this.blocked || document.hidden) return
+    if (this.blocked || document.hidden || this.playback.paused) {
+      this.last = now
+      return
+    }
     // The flight simulation needs small steps. The film samples absolute
     // poses, so it can keep up with audio even on a slow rendering device.
     const dt = clamp((now - this.last) / 1000, 0, this.state.story || this.noticeFrame ? 0.25 : 0.066)

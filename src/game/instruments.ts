@@ -106,6 +106,29 @@ export class Orchestra {
       new Float32Array([0, 1, 0.445, 0.393, 0.23, 0.14, 0.08, 0.059, 0.027])
     )
   }
+  // Observe only the game mix during the sound test. No microphone or
+  // device output is accessible here. Some WebViews restrict analysis.
+  monitorOutput() {
+    try {
+      const meter = this.ctx.createAnalyser()
+      meter.fftSize = 8192
+      const samples = new Float32Array(meter.fftSize)
+      this.gate.connect(meter)
+      return {
+        signal: () => {
+          try {
+            meter.getFloatTimeDomainData(samples)
+            return samples.some((sample) => Math.abs(sample) > 0.000001)
+          } catch {
+            return undefined
+          }
+        },
+        disconnect: () => this.gate.disconnect(meter),
+      }
+    } catch {
+      return undefined
+    }
+  }
   play(value: boolean) {
     clearTimeout(this.standby)
     if (value && this.ctx.state !== 'running') void this.ctx.resume().catch(() => {})
