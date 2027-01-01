@@ -187,16 +187,16 @@ test('test sound distinguishes a stopped clock, unavailable meter, silence and r
   }
 })
 
-test('returning to a phone keeps the activated context when iOS stays busy for 1.25s', (t) => {
+test('phone return retries on the version 19 clock when the device stays busy', (t) => {
   const events = new EventTarget()
   globalThis.addEventListener = events.addEventListener.bind(events)
   globalThis.document = Object.assign(new EventTarget(), { hidden: false })
   t.mock.getter(navigator, 'userAgent', () => 'Mozilla/5.0 (iPhone) CriOS Mobile/15E148')
   t.mock.timers.enable({ apis: ['setTimeout', 'Date'] })
   globalThis.window = { AudioContext: class {}, setTimeout, setInterval: assert.fail }
-  let busyUntil = 0
+  let busyUntil = 0, replacements = 0
   const music = {
-    balance() {}, pause() {}, retry: assert.fail,
+    balance() {}, pause() {}, retry() { replacements++ },
     get needsGesture() { return this.state !== 'running' },
     clock() { return () => this.state === 'running' },
     play(on) { this.state = !on ? undefined : Date.now() < busyUntil ? 'suspended' : 'running' },
@@ -210,11 +210,15 @@ test('returning to a phone keeps the activated context when iOS stays busy for 1
   busyUntil = Date.now() + 1250
   events.dispatchEvent(new Event('focus'))
   t.mock.timers.tick(500)
+  assert.equal(replacements, 0)
   t.mock.timers.tick(500)
+  assert.equal(replacements, 1)
   assert.equal(music.state, 'suspended')
   t.mock.timers.tick(500)
+  assert.equal(playback.waitingForInput, true)
+  events.dispatchEvent(new Event('focus'))
   assert.equal(music.state, 'running')
-  t.mock.timers.tick(2000)
+  t.mock.timers.tick(500)
   assert.equal(playback.waitingForInput, false)
 })
 
@@ -253,4 +257,16 @@ test('mobile exit schedules silence once, and a fast return cancels both clocks'
   t.mock.timers.tick(25)
   assert.equal(suspends, 1)
   assert.deepEqual(scheduled.at(-1), { value: 0, time: 2.04 })
+})
+
+test('first start requests audio immediately without cancelling gain events', () => {
+  const calls = []
+  const ctx = { currentTime: 0, state: 'suspended', async resume() { calls.push('resume') } }
+  const gain = {
+    cancelScheduledValues: assert.fail,
+    setTargetAtTime(...args) { calls.push(args) },
+  }
+  const orchestra = Object.assign(Object.create(Orchestra.prototype), { ctx, gate: { gain } })
+  orchestra.play(true)
+  assert.deepEqual(calls, ['resume', [1, 0, 0.018]])
 })

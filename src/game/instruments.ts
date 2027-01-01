@@ -134,9 +134,10 @@ export class Orchestra {
     if (value && this.ctx.state !== 'running') void this.ctx.resume().catch(() => {})
     const now = this.ctx.currentTime
     const gain = this.gate.gain
-    // A quick return must also cancel the pending silence on the audio clock.
-    gain.cancelScheduledValues(now)
     if (value) {
+      // Only a preceding fade can have scheduled a future zero.
+      if (this.standby) gain.cancelScheduledValues(now)
+      this.standby = 0
       gain.setTargetAtTime(1, now, 0.018)
       return
     }
